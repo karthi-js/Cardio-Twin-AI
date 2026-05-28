@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register — Cardio Twin AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #080d1a; color: #e2e8f0; font-family: 'Inter', sans-serif;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background-image:
+        linear-gradient(rgba(99,102,241,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,102,241,.04) 1px, transparent 1px);
+      background-size: 40px 40px; padding: 24px;
+    }
+    .card {
+      width: 100%; max-width: 420px;
+      background: rgba(13,21,38,.9); border: 1px solid rgba(100,116,139,.2);
+      border-radius: 24px; padding: 40px 36px;
+      backdrop-filter: blur(16px); box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    }
+    .logo {
+      font-family: 'Space Mono', monospace; font-weight: 700;
+      font-size: 1.1rem; letter-spacing: 3px;
+      background: linear-gradient(90deg, #fca5a5, #a78bfa, #93c5fd);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      text-align: center; margin-bottom: 6px;
+    }
+    .subtitle { text-align: center; color: #475569; font-size: 13px; margin-bottom: 28px; }
+    .error {
+      background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3);
+      color: #fca5a5; font-size: 13px; padding: 10px 14px;
+      border-radius: 10px; margin-bottom: 18px;
+    }
+    .section-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: .15em;
+      color: #334155; margin-bottom: 14px; font-family: 'Space Mono', monospace;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #475569; margin-bottom: 5px; }
+    .field input, .field textarea {
+      width: 100%; padding: 11px 14px; background: #080d1a;
+      border: 1px solid rgba(100,116,139,.25); border-radius: 12px;
+      color: white; font-size: 14px; font-family: 'Inter', sans-serif;
+      outline: none; transition: border-color .2s;
+    }
+    .field input:focus, .field textarea:focus { border-color: #6366f1; }
+    .field input::placeholder, .field textarea::placeholder { color: #334155; }
+    .field textarea { resize: none; height: 70px; }
+    .divider { height: 1px; background: rgba(100,116,139,.15); margin: 18px 0; }
+    .optional { color: #334155; font-size: 10px; margin-left: 4px; }
+    button {
+      width: 100%; padding: 12px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border: none; border-radius: 12px; color: white;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      margin-top: 8px; transition: opacity .2s; font-family: 'Inter', sans-serif;
+    }
+    button:hover { opacity: .88; }
+    .footer { text-align: center; margin-top: 18px; font-size: 13px; color: #475569; }
+    .footer a { color: #818cf8; text-decoration: none; }
+    .footer a:hover { color: #a5b4fc; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">CARDIO TWIN AI</div>
+  <div class="subtitle">Create your account</div>
+
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  <form method="POST">
+    <div class="section-label">Account Details</div>
+    <div class="field">
+      <label>Username *</label>
+      <input type="text" name="username" placeholder="Choose a username" required autofocus/>
+    </div>
+    <div class="field">
+      <label>Password *</label>
+      <input type="password" name="password" placeholder="Choose a password" required/>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-label">Personal Info <span class="optional">(optional but recommended)</span></div>
+
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" name="full_name" placeholder="e.g. Arjun Kumar"/>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" name="email" placeholder="your@email.com"/>
+    </div>
+    <div class="field">
+      <label>Address</label>
+      <textarea name="address" placeholder="Your city / district, Tamil Nadu"></textarea>
+    </div>
+
+    <button type="submit">Create Account</button>
+  </form>
+
+  <div class="footer">Already have an account? <a href="/login">Login</a></div>
+</div>
+</body>
+</html>

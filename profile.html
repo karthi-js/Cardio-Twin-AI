@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile — Cardio Twin AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #07090f;
+      --surface:   #0e1220;
+      --surface2:  #141928;
+      --border:    rgba(255,255,255,0.07);
+      --border2:   rgba(255,255,255,0.12);
+      --accent:    #6c63ff;
+      --accent2:   #a78bfa;
+      --text1:     #f0f0f5;
+      --text2:     #8b8fa8;
+      --text3:     #4a4d63;
+      --green:     #22c55e;
+      --red:       #ef4444;
+      --mono:      'Space Mono', monospace;
+      --sans:      'DM Sans', sans-serif;
+    }
+
+    html { font-family: var(--sans); background: var(--bg); color: var(--text1); min-height: 100vh; }
+
+    /* ── Subtle grid bg ── */
+    body {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(108,99,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108,99,255,.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      min-height: 100vh;
+    }
+
+    /* ── Top nav ── */
+    .topnav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(7,9,15,.85); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px; height: 56px;
+    }
+    .nav-logo {
+      font-family: var(--mono); font-weight: 700; font-size: .85rem;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #fca5a5, #a78bfa, #93c5fd);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      text-decoration: none;
+    }
+    .nav-back {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; color: var(--text2); text-decoration: none;
+      padding: 6px 14px; border-radius: 20px;
+      border: 1px solid var(--border);
+      transition: color .2s, border-color .2s;
+    }
+    .nav-back:hover { color: var(--text1); border-color: var(--border2); }
+    .nav-back svg { width: 14px; height: 14px; }
+
+    /* ── Layout ── */
+    .page {
+      max-width: 900px; margin: 0 auto;
+      padding: 40px 24px 100px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* ── Left sidebar ── */
+    .sidebar {
+      position: sticky; top: 80px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 20px;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center;
+    }
+
+    /* Avatar */
+    .avatar-wrap {
+      position: relative; margin-bottom: 16px;
+    }
+    .avatar {
+      width: 88px; height: 88px; border-radius: 50%;
+      background: linear-gradient(135deg, #6c63ff, #a78bfa, #c084fc);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-weight: 700;
+      font-size: 2rem; color: white;
+      position: relative; z-index: 1;
+    }
+    .avatar-ring {
+      position: absolute; inset: -4px; border-radius: 50%;
+      background: conic-gradient(#6c63ff, #a78bfa, #c084fc, #6c63ff);
+      animation: spin 4s linear infinite;
+      z-index: 0;
+    }
+    .avatar-ring-mask {
+      position: absolute; inset: -4px; border-radius: 50%;
+      background: conic-gradient(#6c63ff, #a78bfa, #c084fc, #6c63ff);
+      animation: spin 4s linear infinite; z-index: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .profile-name {
+      font-weight: 600; font-size: 1.1rem;
+      color: var(--text1); margin-bottom: 4px;
+    }
+    .profile-handle {
+      font-family: var(--mono); font-size: 11px;
+      color: var(--text3); margin-bottom: 16px;
+    }
+
+    .profile-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 20px;
+      background: rgba(108,99,255,.12);
+      border: 1px solid rgba(108,99,255,.25);
+      font-size: 11px; font-family: var(--mono);
+      color: var(--accent2); margin-bottom: 20px;
+    }
+    .profile-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+
+    .divider { width: 100%; height: 1px; background: var(--border); margin: 4px 0; }
+
+    .stat-row {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px; width: 100%;
+    }
+    .stat-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px;
+      text-align: center;
+    }
+    .stat-val { font-family: var(--mono); font-size: 1rem; font-weight: 700; color: var(--text1); }
+    .stat-lbl { font-size: 10px; color: var(--text3); margin-top: 2px; text-transform: uppercase; letter-spacing: .08em; }
+
+    /* Nav links */
+    .side-nav { display: flex; flex-direction: column; gap: 2px; }
+    .side-nav a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 10px;
+      font-size: 13px; font-weight: 500; color: var(--text2);
+      text-decoration: none; transition: background .15s, color .15s;
+      cursor: pointer;
+    }
+    .side-nav a:hover { background: var(--surface); color: var(--text1); }
+    .side-nav a.active { background: rgba(108,99,255,.12); color: var(--accent2); }
+    .side-nav a svg { width: 16px; height: 16px; opacity: .7; }
+    .side-nav a.danger { color: #f87171; }
+    .side-nav a.danger:hover { background: rgba(239,68,68,.08); color: #fca5a5; }
+
+    /* ── Right main content ── */
+    .main { display: flex; flex-direction: column; gap: 20px; }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .section-title {
+      font-size: 13px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .1em;
+      color: var(--text2);
+    }
+    .section-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Fields */
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label {
+      font-size: 11px; font-weight: 500;
+      text-transform: uppercase; letter-spacing: .1em; color: var(--text3);
+    }
+    .field-input {
+      width: 100%; padding: 11px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text1);
+      font-size: 14px; font-family: var(--sans);
+      outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    .field-input:focus {
+      border-color: rgba(108,99,255,.5);
+      box-shadow: 0 0 0 3px rgba(108,99,255,.08);
+    }
+    .field-input::placeholder { color: var(--text3); }
+    .field-input[readonly] {
+      color: var(--text3); cursor: not-allowed;
+      border-color: transparent; background: rgba(255,255,255,.03);
+    }
+    textarea.field-input { resize: none; height: 80px; }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* Success banner */
+    .success-banner {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px; border-radius: 12px;
+      background: rgba(34,197,94,.08);
+      border: 1px solid rgba(34,197,94,.2);
+      color: #86efac; font-size: 13px;
+      animation: slideIn .3s ease;
+    }
+    @keyframes slideIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+
+    /* Save button */
+    .btn-save {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #6c63ff, #8b5cf6);
+      border: none; border-radius: 12px; color: white;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      font-family: var(--sans);
+      transition: opacity .2s, transform .1s;
+      position: relative; overflow: hidden;
+    }
+    .btn-save:hover { opacity: .9; }
+    .btn-save:active { transform: scale(.99); }
+    .btn-save::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,.08));
+    }
+
+    /* Account info tiles */
+    .info-tile {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .info-tile:last-child { border-bottom: none; }
+    .info-tile-label { font-size: 13px; color: var(--text2); }
+    .info-tile-value { font-size: 13px; color: var(--text1); font-weight: 500; font-family: var(--mono); }
+    .info-tile-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 20px; font-size: 11px;
+    }
+    .badge-green { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.2); color: #86efac; }
+    .badge-gray  { background: rgba(255,255,255,.05); border: 1px solid var(--border); color: var(--text2); }
+
+    /* Danger zone */
+    .danger-section { margin-top: 4px; }
+    .btn-danger {
+      width: 100%; padding: 11px;
+      background: transparent;
+      border: 1px solid rgba(239,68,68,.25);
+      border-radius: 12px; color: #f87171;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      font-family: var(--sans);
+      transition: background .2s, border-color .2s;
+    }
+    .btn-danger:hover { background: rgba(239,68,68,.06); border-color: rgba(239,68,68,.4); }
+
+    /* Mobile */
+    @media (max-width: 700px) {
+      .page { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .field-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top nav -->
+<nav class="topnav">
+  <a href="/dashboard" class="nav-logo">CARDIO TWIN AI</a>
+  <a href="/dashboard" class="nav-back">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 12L6 8l4-4"/>
+    </svg>
+    Back to Chat
+  </a>
+</nav>
+
+<div class="page">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+
+    <div class="profile-card">
+      <!-- Spinning ring avatar -->
+      <div class="avatar-wrap">
+        <div class="avatar-ring-mask" style="position:absolute;inset:-4px;border-radius:50%;padding:2px;background:conic-gradient(#6c63ff,#a78bfa,#c084fc,#6c63ff);animation:spin 4s linear infinite;">
+          <div style="width:100%;height:100%;border-radius:50%;background:var(--bg);"></div>
+        </div>
+        <div class="avatar">{{ initial }}</div>
+      </div>
+      <div class="profile-name">{{ full_name if full_name else profile.username }}</div>
+      <div class="profile-handle">@{{ profile.username }}</div>
+      <div class="profile-badge">
+        <span></span> Active Member
+      </div>
+      <div class="divider"></div>
+      <div class="stat-row" style="margin-top:12px;">
+        <div class="stat-item">
+          <div class="stat-val" style="color:#a78bfa;">♥</div>
+          <div class="stat-lbl">Heart AI</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" style="color:#22c55e;">ON</div>
+          <div class="stat-lbl">Status</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <div class="side-nav">
+      <a class="active">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+        My Profile
+      </a>
+      <a href="/medical_history">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="1" width="10" height="14" rx="2"/><path d="M6 5h4M6 8h4M6 11h2"/></svg>
+        Medical History
+      </a>
+      <a href="/risk_trends">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="2,12 6,7 9,9 14,3"/></svg>
+        Risk Trends
+      </a>
+      <a href="/heart-view" target="_blank">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 13.5S2 9.5 2 5.5a3.5 3.5 0 0 1 6-2.4A3.5 3.5 0 0 1 14 5.5c0 4-6 8-6 8z"/></svg>
+        View Heart
+      </a>
+      <div class="divider" style="margin:4px 0;"></div>
+      <a class="danger" href="/logout">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 3H3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h3M11 11l3-3-3-3M14 8H6"/></svg>
+        Sign Out
+      </a>
+    </div>
+
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    {% if msg %}
+    <div class="success-banner">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#86efac" stroke-width="1.5" stroke-linecap="round"><polyline points="3,8 6,11 13,4"/></svg>
+      {{ msg }}
+    </div>
+    {% endif %}
+
+    <form method="POST">
+
+      <!-- Personal details -->
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-title">Personal Details</span>
+        </div>
+        <div class="section-body">
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Full Name</label>
+              <input type="text" name="full_name" class="field-input"
+                     value="{{ profile.full_name }}" placeholder="Your full name"/>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Username</label>
+              <input type="text" class="field-input" value="{{ profile.username }}" readonly/>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Email Address</label>
+            <input type="email" name="email" class="field-input"
+                   value="{{ profile.email }}" placeholder="your@email.com"/>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Address / City</label>
+            <textarea name="address" class="field-input"
+                      placeholder="Your city, district — Tamil Nadu">{{ profile.address }}</textarea>
+          </div>
+          <button type="submit" class="btn-save">Save Changes</button>
+        </div>
+      </div>
+
+    </form>
+
+    <!-- Account info (read-only) -->
+    <div class="section-card">
+      <div class="section-header">
+        <span class="section-title">Account</span>
+      </div>
+      <div class="section-body">
+        <div class="info-tile">
+          <span class="info-tile-label">Username</span>
+          <span class="info-tile-value">{{ profile.username }}</span>
+        </div>
+        <div class="info-tile">
+          <span class="info-tile-label">Account status</span>
+          <span class="info-tile-badge badge-green">● Active</span>
+        </div>
+        <div class="info-tile">
+          <span class="info-tile-label">AI Model</span>
+          <span class="info-tile-badge badge-gray">XGBoost + LLaMA3</span>
+        </div>
+        <div class="info-tile">
+          <span class="info-tile-label">Data storage</span>
+          <span class="info-tile-badge badge-gray">Local · Private</span>
+        </div>
+        <div class="info-tile">
+          <span class="info-tile-label">Location</span>
+          <span class="info-tile-value" style="font-family:var(--sans);font-size:13px;">
+            {{ profile.address if profile.address else 'Not set' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Danger zone -->
+    <div class="section-card danger-section">
+      <div class="section-header">
+        <span class="section-title" style="color:#f87171;">Danger Zone</span>
+      </div>
+      <div class="section-body">
+        <p style="font-size:13px;color:var(--text2);line-height:1.6;">
+          Signing out will end your current session. Your health data and chat history will remain saved.
+        </p>
+        <button class="btn-danger" onclick="window.location='/logout'">Sign out of Cardio Twin AI</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+</body>
+</html>

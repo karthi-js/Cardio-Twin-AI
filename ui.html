@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cardio Twin AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .logo-text {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700; font-size: 1.4rem; letter-spacing: 3px;
+      background: linear-gradient(90deg, #fca5a5, #a78bfa, #93c5fd);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    /* ── Heart scene ──────────────────────── */
+    #heartWrap {
+      position: relative; width: 520px; height: 520px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    model-viewer {
+      width: 100%; height: 100%; background: transparent;
+      --progress-bar-color: transparent;
+      position: relative; z-index: 2;
+    }
+    #heartGlow {
+      position: absolute; inset: 0; border-radius: 50%;
+      pointer-events: none; z-index: 1;
+      transition: background 1.5s ease, box-shadow 1.5s ease;
+      background: radial-gradient(circle at 50% 52%, transparent 30%, transparent 70%);
+    }
+    .ring {
+      position: absolute; border-radius: 50%;
+      border: 1.5px solid transparent;
+      width: 400px; height: 400px;
+      animation: ringPulse 1.2s ease-out infinite;
+      pointer-events: none; z-index: 1; opacity: 0;
+      transition: border-color 1.5s ease, animation-duration 0.5s;
+    }
+    .ring:nth-child(3) { animation-delay: 0.45s; }
+    @keyframes ringPulse {
+      0%   { transform: scale(0.65); opacity: 0.75; }
+      100% { transform: scale(1.5);  opacity: 0;    }
+    }
+    #heartTint {
+      position: absolute; inset: 60px; border-radius: 50%;
+      pointer-events: none; z-index: 3; opacity: 0;
+      mix-blend-mode: color;
+      transition: background 1.5s ease, opacity 1.5s ease;
+    }
+    .ecg-path {
+      fill: none; stroke-width: 2;
+      stroke-dasharray: 700; stroke-dashoffset: 700;
+      animation: drawECG 2.2s linear infinite;
+      transition: stroke 1.5s ease, filter 1.5s ease;
+    }
+    @keyframes drawECG {
+      0%   { stroke-dashoffset: 700; opacity: 1;  }
+      75%  { stroke-dashoffset: 0;   opacity: 1;  }
+      88%  { opacity: 0.3; }
+      100% { stroke-dashoffset: -100; opacity: 0; }
+    }
+    .risk-num {
+      font-family: 'Space Mono', monospace; font-size: 2.4rem;
+      font-weight: 700; transition: color 1.5s, text-shadow 1.5s; line-height: 1;
+    }
+    .risk-sub {
+      font-family: 'Space Mono', monospace; font-size: 0.62rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      opacity: 0.7; transition: color 1.5s;
+    }
+
+    /* ── Typing dots ──────────────────────── */
+    .typing span {
+      display: inline-block; width: 6px; height: 6px;
+      border-radius: 50%; background: #64748b; margin: 0 2px;
+      animation: tdot 1.2s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: .2s; }
+    .typing span:nth-child(3) { animation-delay: .4s; }
+    @keyframes tdot { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+
+    body {
+      background-image:
+        linear-gradient(rgba(99,102,241,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,102,241,.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    #messages::-webkit-scrollbar { width: 3px; }
+    #messages::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    #riskBadge { font-family: 'Space Mono', monospace; font-size: 11px; }
+  </style>
+</head>
+
+<body class="bg-[#080d1a] text-white h-screen overflow-hidden">
+
+<!-- ══ LEFT DRAWER ══ -->
+<div id="leftDrawer" style="left:-300px"
+     class="fixed top-0 w-[270px] h-full bg-[#0d1526] border-r border-slate-800 transition-all duration-300 p-6 z-50">
+  <p class="text-xs text-slate-500 uppercase tracking-widest mb-5">Menu</p>
+  <ul class="space-y-1 text-sm">
+    <li onclick="window.location='/about'"        class="text-slate-400 hover:text-white cursor-pointer py-2 px-3 rounded-lg hover:bg-slate-800/60 transition">About</li>
+    <li onclick="window.location='/how_it_works'" class="text-slate-400 hover:text-white cursor-pointer py-2 px-3 rounded-lg hover:bg-slate-800/60 transition">How It Works</li>
+    <li onclick="window.location='/disclaimer'"   class="text-slate-400 hover:text-white cursor-pointer py-2 px-3 rounded-lg hover:bg-slate-800/60 transition">Disclaimer</li>
+  </ul>
+</div>
+
+<!-- ══ RIGHT DRAWER ══ -->
+<div id="rightDrawer" style="right:-300px"
+     class="fixed top-0 w-[270px] h-full bg-[#0d1526] border-l border-slate-800 transition-all duration-300 p-6 z-50">
+  <p class="text-xs text-slate-500 uppercase tracking-widest mb-5">Account</p>
+  <ul class="space-y-1 text-sm">
+    <li onclick="window.location='/profile'"         class="text-slate-400 hover:text-white cursor-pointer py-2 px-3 rounded-lg hover:bg-slate-800/60 transition">My Profile</li>
+    <li onclick="window.location='/medical_history'" class="text-slate-400 hover:text-white cursor-pointer py-2 px-3 rounded-lg hover:bg-slate-800/60 transition">Medical History</li>
+    <li onclick="window.location='/risk_trends'"     class="text-slate-400 hover:text-white cursor-pointer py-2 px-3 rounded-lg hover:bg-slate-800/60 transition">Risk Trends</li>
+    <li onclick="window.location='/logout'"
+        class="text-red-400 hover:text-red-300 cursor-pointer py-2 px-3 rounded-lg hover:bg-red-900/20 transition mt-6 border-t border-slate-800 pt-4">Logout</li>
+  </ul>
+</div>
+
+<!-- ══ HEALTH PANEL ══ -->
+<div id="healthPanel"
+     class="fixed top-[64px] right-5 w-[380px] max-h-[82vh] overflow-y-auto bg-[#0d1526] border border-slate-700/60 rounded-2xl p-6 shadow-2xl hidden z-40">
+  <div class="flex justify-between items-center mb-4">
+    <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Health Details</p>
+    <span id="saveStatus" class="text-xs font-mono"></span>
+  </div>
+  <div class="space-y-3 text-sm">
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block mb-1 text-slate-500 text-xs">Date of Birth</label>
+        <input id="dob" type="date" style="color-scheme:dark"
+               class="w-full p-2.5 rounded-xl bg-[#080d1a] border border-slate-700 text-white outline-none focus:border-indigo-500 transition"/>
+        <div id="ageDisplay" class="text-xs text-slate-600 mt-1"></div>
+      </div>
+      <div>
+        <label class="block mb-1 text-slate-500 text-xs">Gender</label>
+        <select id="gender" class="w-full p-2.5 rounded-xl bg-[#080d1a] border border-slate-700 text-white outline-none">
+          <option value="1">Male</option><option value="0">Female</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block mb-1 text-slate-500 text-xs">Height (cm)</label>
+        <input id="height" type="number" value="170" class="w-full p-2.5 rounded-xl bg-[#080d1a] border border-slate-700 text-white outline-none focus:border-indigo-500 transition"/>
+      </div>
+      <div>
+        <label class="block mb-1 text-slate-500 text-xs">Weight (kg)</label>
+        <input id="weight" type="number" value="70"  class="w-full p-2.5 rounded-xl bg-[#080d1a] border border-slate-700 text-white outline-none focus:border-indigo-500 transition"/>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block mb-1 text-slate-500 text-xs">Systolic BP</label>
+        <input id="ap_hi" type="number" value="120" class="w-full p-2.5 rounded-xl bg-[#080d1a] border border-slate-700 text-white outline-none focus:border-indigo-500 transition"/>
+      </div>
+      <div>
+        <label class="block mb-1 text-slate-500 text-xs">Diastolic BP</label>
+        <input id="ap_lo" type="number" value="80"  class="w-full p-2.5 rounded-xl bg-[#080d1a] border border-slate-700 text-white outline-none focus:border-indigo-500 transition"/>
+      </div>
+    </div>
+    <div>
+      <label class="block mb-1 text-slate-500 text-xs">Cholesterol</label>
+      <select id="cholesterol" class="w-full p-2.5 rounded-xl bg-[#080d1a] border border-slate-700 text-white outline-none">
+        <option value="1">Normal</option><option value="2">Above Normal</option><option value="3">Well Above Normal</option>
+      </select>
+    </div>
+    <div>
+      <label class="block mb-1 text-slate-500 text-xs">Glucose</label>
+      <select id="gluc" class="w-full p-2.5 rounded-xl bg-[#080d1a] border border-slate-700 text-white outline-none">
+        <option value="1">Normal</option><option value="2">Above Normal</option><option value="3">Well Above Normal</option>
+      </select>
+    </div>
+    <div class="grid grid-cols-3 gap-3">
+      <div>
+        <label class="block mb-1 text-slate-500 text-xs">Smoking</label>
+        <select id="smoke" class="w-full p-2.5 rounded-xl bg-[#080d1a] border border-slate-700 text-white outline-none">
+          <option value="0">No</option><option value="1">Yes</option>
+        </select>
+      </div>
+      <div>
+        <label class="block mb-1 text-slate-500 text-xs">Alcohol</label>
+        <select id="alco" class="w-full p-2.5 rounded-xl bg-[#080d1a] border border-slate-700 text-white outline-none">
+          <option value="0">No</option><option value="1">Yes</option>
+        </select>
+      </div>
+      <div>
+        <label class="block mb-1 text-slate-500 text-xs">Active</label>
+        <select id="active" class="w-full p-2.5 rounded-xl bg-[#080d1a] border border-slate-700 text-white outline-none">
+          <option value="1">Yes</option><option value="0">No</option>
+        </select>
+      </div>
+    </div>
+    <button onclick="saveHealth()"
+            class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-90 transition p-3 rounded-xl font-medium text-sm tracking-wide mt-1">
+      Save &amp; Update Heart
+    </button>
+  </div>
+</div>
+
+<!-- ══ TOP BAR ══ -->
+<div class="fixed top-0 left-0 w-full flex justify-between items-center px-5 py-3.5 z-40 bg-[#080d1a]/90 backdrop-blur-md border-b border-slate-800/60">
+  <div class="flex items-center gap-4">
+    <div id="menuBtn" onclick="toggleLeft()" class="text-slate-400 hover:text-white transition cursor-pointer text-xl select-none">☰</div>
+    <div class="logo-text select-none">CARDIO TWIN AI</div>
+  </div>
+  <div class="flex items-center gap-3">
+    <div id="riskBadge" class="hidden px-3 py-1.5 rounded-full border transition-all duration-700 text-xs"></div>
+    <button onclick="window.open('/heart-view','_blank')"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-700 bg-slate-800/60 hover:bg-slate-700/80 transition text-xs text-slate-300 hover:text-white select-none">
+      <span style="font-size:15px;">🫀</span> View Heart
+    </button>
+    <div onclick="toggleHealthPanel()" class="text-slate-400 hover:text-white transition cursor-pointer select-none" title="Health Panel">▲</div>
+    <!-- User avatar -->
+    <div id="avatarBtn" onclick="toggleRight()" title="Account" class="flex items-center gap-2 cursor-pointer select-none group">
+      <span class="text-xs text-slate-500 group-hover:text-slate-300 transition hidden sm:block"
+            style="font-family:'Space Mono',monospace;">Hi, {{ full_name.split()[0] if full_name else username }}</span>
+      <div style="width:32px;height:32px;border-radius:50%;
+                  background:linear-gradient(135deg,#6366f1,#a78bfa);
+                  display:flex;align-items:center;justify-content:center;
+                  font-family:'Space Mono',monospace;font-weight:700;
+                  font-size:13px;color:white;border:1.5px solid rgba(99,102,241,.5);">{{ initial }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HEART SCENE — fixed background, z-index 0 ══ -->
+<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+
+<div id="heartScene" style="
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  opacity: 0.55; padding-bottom: 60px;">
+
+  <div id="heartWrap">
+    <div id="heartGlow"></div>
+    <div class="ring" id="ring1"></div>
+    <div class="ring" id="ring2"></div>
+    <model-viewer
+      id="heartViewer"
+      src="{{ url_for('static', filename='heart.glb') }}"
+      alt="3D Anatomical Heart"
+      auto-rotate auto-rotate-delay="0"
+      rotation-per-second="5deg"
+      interaction-prompt="none"
+      disable-zoom
+      shadow-intensity="1.2"
+      exposure="1.05"
+      style="pointer-events:none;">
+    </model-viewer>
+    <div id="heartTint"></div>
+  </div>
+
+  <!-- Risk readout below heart -->
+  <div style="text-align:center; margin-top:-18px;">
+    <div id="riskNum" class="risk-num" style="color:#475569;">--</div>
+    <div id="riskSub" class="risk-sub mt-1" style="color:#475569;">awaiting your data</div>
+  </div>
+
+  <!-- ECG line -->
+  <div style="margin-top:18px; width:440px; height:52px; overflow:hidden;">
+    <svg width="440" height="52" viewBox="0 0 440 52">
+      <polyline id="ecgPath" class="ecg-path" style="stroke:#475569;"
+        points="0,26 35,26 50,26 60,4 70,48 80,26 95,26 130,26 145,26 155,4 165,48 175,26 190,26
+                230,26 245,26 255,4 265,48 275,26 290,26 330,26 345,26 355,4 365,48 375,26 400,26 440,26"/>
+    </svg>
+  </div>
+</div>
+
+<!-- ══ CHAT AREA — z-index 10, above heart ══ -->
+<div class="flex flex-col items-center h-full pt-14 pb-24 overflow-hidden" style="position:relative;z-index:10;">
+  <div id="messages" class="w-full max-w-2xl px-4 space-y-3 overflow-y-auto flex-1 pt-3"></div>
+</div>
+
+<!-- ══ INPUT BAR ══ -->
+<div class="fixed bottom-4 w-full flex justify-center px-4" style="z-index:10;">
+  <div class="w-full max-w-2xl flex items-center bg-[#0d1526] border border-slate-700/70 rounded-2xl px-4 py-3 shadow-2xl gap-2">
+    <input id="userInput" type="text"
+           placeholder="What's going on? Tell me how you're feeling..."
+           class="flex-1 bg-transparent outline-none text-white placeholder-slate-600 text-sm"
+           onkeydown="if(event.key==='Enter') sendMessage()"/>
+    <button id="sendBtn" onclick="sendMessage()"
+            class="bg-indigo-600 hover:bg-indigo-500 px-5 py-2 rounded-xl text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed shrink-0">
+      Send
+    </button>
+  </div>
+</div>
+
+<script>
+// ── Apply risk (heart + badge) ─────────────────────
+function applyRisk(risk) {
+  if (risk == null) return;
+
+  const glow   = document.getElementById("heartGlow");
+  const tint   = document.getElementById("heartTint");
+  const rings  = document.querySelectorAll(".ring");
+  const ecg    = document.getElementById("ecgPath");
+  const num    = document.getElementById("riskNum");
+  const sub    = document.getElementById("riskSub");
+  const badge  = document.getElementById("riskBadge");
+  const viewer = document.getElementById("heartViewer");
+
+  badge.classList.remove("hidden");
+
+  let color, glowInner, glowOuter, ringColor, tintColor, ringSpeed, label, badgeCSS, exposure;
+
+  if (risk < 30) {
+    color = "#22c55e"; glowInner = "rgba(34,197,94,0.35)"; glowOuter = "rgba(34,197,94,0.0)";
+    ringColor = "rgba(34,197,94,0.6)"; tintColor = "rgba(34,197,94,0.15)";
+    ringSpeed = "1.1s"; label = "Heart Healthy";
+    badgeCSS = "background:#052e16;border-color:#16a34a;color:#4ade80"; exposure = "0.95";
+  } else if (risk < 70) {
+    color = "#f59e0b"; glowInner = "rgba(245,158,11,0.38)"; glowOuter = "rgba(245,158,11,0.0)";
+    ringColor = "rgba(245,158,11,0.6)"; tintColor = "rgba(245,158,11,0.13)";
+    ringSpeed = "0.82s"; label = "Moderate Risk";
+    badgeCSS = "background:#431407;border-color:#d97706;color:#fcd34d"; exposure = "1.05";
+  } else {
+    color = "#ef4444"; glowInner = "rgba(239,68,68,0.45)"; glowOuter = "rgba(239,68,68,0.0)";
+    ringColor = "rgba(239,68,68,0.65)"; tintColor = "rgba(239,68,68,0.16)";
+    ringSpeed = "0.52s"; label = "High Risk — See a Doctor";
+    badgeCSS = "background:#450a0a;border-color:#dc2626;color:#fca5a5"; exposure = "1.18";
+  }
+
+  glow.style.background = `radial-gradient(circle at 50% 52%, ${glowInner} 0%, ${glowOuter} 65%)`;
+  glow.style.boxShadow  = `0 0 80px 20px ${glowInner}`;
+  rings.forEach(r => { r.style.borderColor = ringColor; r.style.animationDuration = ringSpeed; });
+  tint.style.background = tintColor; tint.style.opacity = "1";
+  viewer.setAttribute("exposure", exposure);
+  ecg.style.stroke = color; ecg.style.filter = `drop-shadow(0 0 5px ${color})`;
+  num.textContent = risk + "%"; num.style.color = color;
+  num.style.textShadow = `0 0 24px ${glowInner}`;
+  sub.textContent = label; sub.style.color = color;
+  badge.textContent = `♥  ${risk}%  ${label}`;
+  badge.style.cssText = badgeCSS + ";padding:6px 14px;border-radius:999px;border-width:1px;border-style:solid;font-size:11px;font-family:'Space Mono',monospace;";
+}
+
+// ── Drawers ────────────────────────────────────────
+function toggleLeft() {
+  const d = document.getElementById("leftDrawer");
+  d.style.left = d.style.left === "0px" ? "-300px" : "0px";
+}
+function toggleRight() {
+  const d = document.getElementById("rightDrawer");
+  d.style.right = d.style.right === "0px" ? "-300px" : "0px";
+}
+function toggleHealthPanel() {
+  document.getElementById("healthPanel").classList.toggle("hidden");
+}
+document.addEventListener("click", e => {
+  const ld = document.getElementById("leftDrawer");
+  const rd = document.getElementById("rightDrawer");
+  if (ld.style.left === "0px" && !ld.contains(e.target) && !document.getElementById("menuBtn").contains(e.target))
+    ld.style.left = "-300px";
+  if (rd.style.right === "0px" && !rd.contains(e.target) && !document.getElementById("avatarBtn").contains(e.target))
+    rd.style.right = "-300px";
+});
+
+// ── DOB helpers ────────────────────────────────────
+function dobToAge(dobStr) {
+  if (!dobStr) return null;
+  const today = new Date(), dob = new Date(dobStr);
+  let age = today.getFullYear() - dob.getFullYear();
+  const m = today.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+  return age;
+}
+function ageToDob(age) { return `${new Date().getFullYear() - parseInt(age)}-01-01`; }
+function updateAgeDisplay() {
+  const age = dobToAge(document.getElementById("dob").value);
+  document.getElementById("ageDisplay").textContent = (age && age > 0) ? `Age: ${age} years` : "";
+}
+document.getElementById("dob").addEventListener("change", updateAgeDisplay);
+
+// ── Load health data ───────────────────────────────
+async function loadHealthData() {
+  try {
+    const res = await fetch("/health-data");
+    if (res.status === 204) return;
+    const d = await res.json();
+    if (!d) return;
+    if (d.age) { document.getElementById("dob").value = ageToDob(d.age); updateAgeDisplay(); }
+    ["gender","height","weight","ap_hi","ap_lo","cholesterol","gluc","smoke","alco","active"]
+      .forEach(k => { const el = document.getElementById(k); if (el && d[k] !== undefined) el.value = d[k]; });
+    const p  = await fetch("/predict", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"});
+    const pd = await p.json();
+    if (pd.risk != null) applyRisk(pd.risk);
+  } catch(e) { console.warn("loadHealthData:", e); }
+}
+
+// ── Save health data ───────────────────────────────
+async function saveHealth() {
+  const g  = id => document.getElementById(id);
+  const st = g("saveStatus");
+  const dob = g("dob").value;
+  const age = dobToAge(dob);
+  if (!dob || !age || age < 1 || age > 120) {
+    st.textContent = "Enter a valid date of birth"; st.style.color = "#f87171"; return;
+  }
+  const payload = {
+    age,
+    gender:      parseInt(g("gender").value),
+    height:      parseFloat(g("height").value),
+    weight:      parseFloat(g("weight").value),
+    ap_hi:       parseInt(g("ap_hi").value),
+    ap_lo:       parseInt(g("ap_lo").value),
+    cholesterol: parseInt(g("cholesterol").value),
+    gluc:        parseInt(g("gluc").value),
+    smoke:       parseInt(g("smoke").value),
+    alco:        parseInt(g("alco").value),
+    active:      parseInt(g("active").value),
+  };
+  st.textContent = "Saving…"; st.style.color = "#94a3b8";
+  try {
+    const r = await fetch("/health-data", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
+    const d = await r.json();
+    if (d.success) {
+      st.textContent = "✓ Saved"; st.style.color = "#4ade80";
+      const p  = await fetch("/predict", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"});
+      const pd = await p.json();
+      if (pd.risk != null) applyRisk(pd.risk);
+      setTimeout(() => { g("healthPanel").classList.add("hidden"); st.textContent = ""; }, 1200);
+    } else {
+      st.textContent = d.error || "Save failed"; st.style.color = "#f87171";
+    }
+  } catch(e) { st.textContent = "Error — is Flask running?"; st.style.color = "#f87171"; }
+}
+
+// ── Chat ───────────────────────────────────────────
+let sending = false;
+async function sendMessage() {
+  if (sending) return;
+  const input   = document.getElementById("userInput");
+  const msgBox  = document.getElementById("messages");
+  const sendBtn = document.getElementById("sendBtn");
+  const text    = input.value.trim();
+  if (!text) return;
+  sending = true; sendBtn.disabled = true; input.value = "";
+  appendBubble(msgBox, "user", text);
+
+  const typing = document.createElement("div");
+  typing.className = "flex justify-start";
+  typing.innerHTML = `<div style="background:rgba(13,21,38,0.82);backdrop-filter:blur(14px);border:1px solid rgba(100,116,139,0.25)" class="px-4 py-3 rounded-2xl rounded-bl-sm typing"><span></span><span></span><span></span></div>`;
+  msgBox.appendChild(typing);
+  msgBox.scrollTop = msgBox.scrollHeight;
+
+  try {
+    const res  = await fetch("/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({message:text})});
+    const data = await res.json();
+    typing.remove();
+    if (data.risk != null) applyRisk(data.risk);
+    const riskLine = data.risk != null
+      ? `<div class="mt-2 pt-2 border-t border-slate-700/50 text-xs font-mono" style="color:${rc(data.risk)}">♥ ${data.risk}% · ${data.risk_label}</div>` : "";
+    const ai = document.createElement("div");
+    ai.className = "flex justify-start";
+    ai.innerHTML = `<div style="background:rgba(13,21,38,0.82);backdrop-filter:blur(14px);border:1px solid rgba(100,116,139,0.25)" class="px-4 py-3 rounded-2xl rounded-bl-sm max-w-[88%] text-sm leading-relaxed">
+      <p class="text-slate-200">${fmt(data.reply || data.error)}</p>${riskLine}</div>`;
+    msgBox.appendChild(ai);
+    msgBox.scrollTop = msgBox.scrollHeight;
+  } catch(e) {
+    typing.remove();
+    const err = document.createElement("div");
+    err.className = "text-red-400 text-xs px-4 py-2 bg-red-900/20 border border-red-800/20 rounded-xl font-mono";
+    err.textContent = "⚠ Server unreachable. Is Flask running?";
+    msgBox.appendChild(err);
+  }
+  sending = false; sendBtn.disabled = false; input.focus();
+}
+
+async function loadHistory() {
+  try {
+    const hist   = await (await fetch("/chat-history")).json();
+    const msgBox = document.getElementById("messages");
+    hist.forEach(m => appendBubble(msgBox, m.role, m.content));
+    if (hist.length) msgBox.scrollTop = msgBox.scrollHeight;
+  } catch(e) {}
+}
+
+function appendBubble(c, role, text) {
+  const div = document.createElement("div");
+  if (role === "user") {
+    div.className = "flex justify-end";
+    div.innerHTML = `<div style="background:rgba(67,56,202,0.75);backdrop-filter:blur(12px);border:1px solid rgba(99,102,241,0.3)"
+                         class="px-4 py-3 rounded-2xl rounded-br-sm max-w-[80%] text-sm">${esc(text)}</div>`;
+  } else {
+    div.className = "flex justify-start";
+    div.innerHTML = `<div style="background:rgba(13,21,38,0.82);backdrop-filter:blur(14px);border:1px solid rgba(100,116,139,0.25)"
+                         class="px-4 py-3 rounded-2xl rounded-bl-sm max-w-[88%] text-sm text-slate-200">${fmt(text)}</div>`;
+  }
+  c.appendChild(div); c.scrollTop = c.scrollHeight;
+}
+
+function esc(t) { return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function fmt(t) { return esc(t).replace(/\*\*(.*?)\*\*/g,"<strong class='text-white'>$1</strong>").replace(/\n/g,"<br>"); }
+function rc(r)  { return r < 30 ? "#4ade80" : r < 70 ? "#fcd34d" : "#fca5a5"; }
+
+loadHealthData();
+loadHistory();
+</script>
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Risk Trends — Cardio Twin AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #080d1a;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background-image:
+        linear-gradient(rgba(99,102,241,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,102,241,.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(8,13,26,.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(100,116,139,.2);
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+    }
+    .logo {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700; font-size: 1.15rem; letter-spacing: 3px;
+      background: linear-gradient(90deg, #fca5a5, #a78bfa, #93c5fd);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-btn {
+      padding: 7px 16px; border-radius: 999px;
+      border: 1px solid rgba(100,116,139,.3);
+      background: rgba(13,21,38,.7);
+      color: #94a3b8; font-size: 12px;
+      cursor: pointer; text-decoration: none;
+      transition: color .2s, border-color .2s;
+      font-family: 'Space Mono', monospace;
+    }
+    .nav-btn:hover { color: white; border-color: rgba(148,163,184,.5); }
+    .nav-btn.active { color: white; border-color: #6366f1; background: rgba(99,102,241,.15); }
+
+    /* ── Page ── */
+    .page { max-width: 920px; margin: 0 auto; padding: 40px 24px 80px; }
+    .page-title { font-family: 'Space Mono', monospace; font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+    .page-sub { font-size: 13px; color: #64748b; margin-bottom: 40px; }
+
+    /* ── Stat cards ── */
+    .stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 36px; }
+    @media(max-width:600px) { .stat-row { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: rgba(13,21,38,.8);
+      border: 1px solid rgba(100,116,139,.18);
+      border-radius: 16px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      text-align: center;
+    }
+    .stat-card .label {
+      font-size: 10px; text-transform: uppercase;
+      letter-spacing: .12em; color: #64748b; margin-bottom: 10px;
+    }
+    .stat-card .value {
+      font-family: 'Space Mono', monospace;
+      font-size: 2rem; font-weight: 700; line-height: 1;
+    }
+    .stat-card .sub {
+      font-size: 11px; color: #64748b; margin-top: 6px;
+    }
+
+    /* ── Chart cards ── */
+    .chart-grid { display: grid; gap: 24px; }
+    .chart-card {
+      background: rgba(13,21,38,.8);
+      border: 1px solid rgba(100,116,139,.18);
+      border-radius: 20px;
+      padding: 28px;
+      backdrop-filter: blur(10px);
+    }
+    .chart-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: .08em;
+      margin-bottom: 6px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .chart-desc { font-size: 12px; color: #64748b; margin-bottom: 22px; }
+    .chart-wrap { position: relative; height: 220px; }
+
+    /* ── Empty ── */
+    .empty {
+      text-align: center; padding: 80px 20px; color: #475569;
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty p { font-size: 14px; line-height: 1.7; }
+    .empty a { color: #818cf8; text-decoration: none; font-weight: 500; }
+
+    /* ── Loading skeleton ── */
+    .loading-text {
+      font-size: 12px; color: #475569; text-align: center;
+      padding: 60px 0;
+      font-family: 'Space Mono', monospace;
+      letter-spacing: .1em;
+      animation: blink 1.4s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:.4} 50%{opacity:1} }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">CARDIO TWIN AI</div>
+  <div class="nav-links">
+    <a href="/dashboard" class="nav-btn">← Chat</a>
+    <a href="/medical_history" class="nav-btn">Medical History</a>
+    <a href="/risk_trends" class="nav-btn active">Risk Trends</a>
+    <a href="/heart-view" target="_blank" class="nav-btn">🫀 Heart</a>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-title">Risk Trends</div>
+  <div class="page-sub">Your health data over time. Updates automatically as you chat or save new health data.</div>
+
+  <!-- Summary stat cards -->
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="label">Latest Risk</div>
+      <div class="value" id="latestRisk" style="color:#ef4444">--%</div>
+      <div class="sub" id="latestRiskLabel">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Latest BP</div>
+      <div class="value" id="latestBP" style="color:#a78bfa">--/--</div>
+      <div class="sub">mmHg</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Total Records</div>
+      <div class="value" id="totalRecords" style="color:#38bdf8">0</div>
+      <div class="sub">data points</div>
+    </div>
+  </div>
+
+  <div id="emptyMsg" class="empty" style="display:none;">
+    <div class="empty-icon">📊</div>
+    <p>No trend data yet.<br>
+       <a href="/dashboard">Chat or save your health data</a> a few times and charts will appear here automatically.</p>
+  </div>
+
+  <div class="chart-grid" id="chartGrid">
+
+    <!-- Risk score chart -->
+    <div class="chart-card">
+      <div class="chart-title">
+        <span style="color:#ef4444">♥</span> Cardiovascular Risk Score
+      </div>
+      <div class="chart-desc">Your ML-predicted cardiovascular disease risk over time (0–100%)</div>
+      <div class="chart-wrap">
+        <div class="loading-text" id="riskLoading">Loading...</div>
+        <canvas id="riskChart" style="display:none;"></canvas>
+      </div>
+    </div>
+
+    <!-- BP chart -->
+    <div class="chart-card">
+      <div class="chart-title">
+        <span style="color:#a78bfa">◈</span> Blood Pressure Trend
+      </div>
+      <div class="chart-desc">Systolic (upper) and diastolic (lower) blood pressure in mmHg</div>
+      <div class="chart-wrap">
+        <div class="loading-text" id="bpLoading">Loading...</div>
+        <canvas id="bpChart" style="display:none;"></canvas>
+      </div>
+    </div>
+
+    <!-- Cholesterol chart -->
+    <div class="chart-card">
+      <div class="chart-title">
+        <span style="color:#fbbf24">◈</span> Cholesterol Level
+      </div>
+      <div class="chart-desc">1 = Normal &nbsp;·&nbsp; 2 = Above Normal &nbsp;·&nbsp; 3 = Well Above Normal</div>
+      <div class="chart-wrap">
+        <div class="loading-text" id="cholLoading">Loading...</div>
+        <canvas id="cholChart" style="display:none;"></canvas>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── Chart defaults ────────────────────────────────
+Chart.defaults.color = "#64748b";
+Chart.defaults.font.family = "Inter, sans-serif";
+Chart.defaults.font.size   = 11;
+
+const gridColor  = "rgba(100,116,139,0.12)";
+const tickColor  = "#64748b";
+
+function baseOptions(yLabel, yMin, yMax, tooltipSuffix="") {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: "index", intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: "rgba(13,21,38,0.95)",
+        borderColor: "rgba(100,116,139,0.3)",
+        borderWidth: 1,
+        padding: 12,
+        callbacks: {
+          label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}${tooltipSuffix}`
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: gridColor },
+        ticks: { color: tickColor, maxTicksLimit: 8, maxRotation: 30 }
+      },
+      y: {
+        min: yMin, max: yMax,
+        grid: { color: gridColor },
+        ticks: { color: tickColor },
+        title: { display: true, text: yLabel, color: "#475569", font: { size: 10 } }
+      }
+    }
+  };
+}
+
+function makeGradient(ctx, r, g, b) {
+  const grad = ctx.createLinearGradient(0, 0, 0, 200);
+  grad.addColorStop(0,   `rgba(${r},${g},${b},0.35)`);
+  grad.addColorStop(1,   `rgba(${r},${g},${b},0.0)`);
+  return grad;
+}
+
+// ── Load all charts ───────────────────────────────
+async function loadCharts() {
+  let hasData = false;
+
+  // 1. Risk trend
+  try {
+    const res  = await fetch("/api/risk_trend");
+    const data = await res.json();
+    document.getElementById("riskLoading").style.display = "none";
+
+    if (data.labels && data.labels.length > 0) {
+      hasData = true;
+      const canvas = document.getElementById("riskChart");
+      canvas.style.display = "block";
+      const ctx = canvas.getContext("2d");
+      const grad = makeGradient(ctx, 239, 68, 68);
+
+      // Update stat card
+      const last = data.values[data.values.length - 1];
+      document.getElementById("latestRisk").textContent = last + "%";
+      document.getElementById("latestRisk").style.color =
+        last >= 70 ? "#ef4444" : last >= 30 ? "#f59e0b" : "#22c55e";
+      document.getElementById("latestRiskLabel").textContent =
+        last >= 70 ? "High Risk" : last >= 30 ? "Moderate Risk" : "Low Risk";
+      document.getElementById("totalRecords").textContent = data.labels.length;
+
+      // Reference lines
+      const riskOpts = baseOptions("Risk %", 0, 100, "%");
+      riskOpts.plugins.annotation = {};  // ignored if no plugin
+
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: "Risk Score",
+            data: data.values,
+            borderColor: "#ef4444",
+            backgroundColor: grad,
+            borderWidth: 2.5,
+            pointRadius: 4,
+            pointBackgroundColor: "#ef4444",
+            pointHoverRadius: 6,
+            tension: 0.4,
+            fill: true,
+          }]
+        },
+        options: riskOpts
+      });
+
+    } else {
+      document.getElementById("riskLoading").textContent = "No data yet";
+    }
+  } catch(e) {
+    document.getElementById("riskLoading").textContent = "Error loading";
+  }
+
+  // 2. BP trend
+  try {
+    const res  = await fetch("/api/bp_trend");
+    const data = await res.json();
+    document.getElementById("bpLoading").style.display = "none";
+
+    if (data.labels && data.labels.length > 0) {
+      hasData = true;
+      const canvas = document.getElementById("bpChart");
+      canvas.style.display = "block";
+      const ctx = canvas.getContext("2d");
+
+      // Update stat card
+      const lastS = data.systolic[data.systolic.length - 1];
+      const lastD = data.diastolic[data.diastolic.length - 1];
+      document.getElementById("latestBP").textContent = `${lastS}/${lastD}`;
+      document.getElementById("latestBP").style.color =
+        (lastS > 130 || lastD > 85) ? "#f59e0b" : "#a78bfa";
+
+      const gradS = makeGradient(ctx, 167, 139, 250);
+
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: data.labels,
+          datasets: [
+            {
+              label: "Systolic",
+              data: data.systolic,
+              borderColor: "#a78bfa",
+              backgroundColor: gradS,
+              borderWidth: 2.5,
+              pointRadius: 4,
+              pointBackgroundColor: "#a78bfa",
+              tension: 0.4,
+              fill: true,
+            },
+            {
+              label: "Diastolic",
+              data: data.diastolic,
+              borderColor: "#38bdf8",
+              backgroundColor: "transparent",
+              borderWidth: 2,
+              pointRadius: 3,
+              pointBackgroundColor: "#38bdf8",
+              tension: 0.4,
+              fill: false,
+              borderDash: [5,4],
+            }
+          ]
+        },
+        options: {
+          ...baseOptions("mmHg", 50, 220, " mmHg"),
+          plugins: {
+            ...baseOptions("mmHg", 50, 220).plugins,
+            legend: {
+              display: true,
+              labels: { color: "#94a3b8", boxWidth: 14, padding: 12 }
+            }
+          }
+        }
+      });
+    } else {
+      document.getElementById("bpLoading").textContent = "No data yet";
+    }
+  } catch(e) {
+    document.getElementById("bpLoading").textContent = "Error loading";
+  }
+
+  // 3. Cholesterol trend
+  try {
+    const res  = await fetch("/api/cholesterol_trend");
+    const data = await res.json();
+    document.getElementById("cholLoading").style.display = "none";
+
+    if (data.labels && data.labels.length > 0) {
+      hasData = true;
+      const canvas = document.getElementById("cholChart");
+      canvas.style.display = "block";
+      const ctx = canvas.getContext("2d");
+      const gradC = makeGradient(ctx, 251, 191, 36);
+
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: "Cholesterol Level",
+            data: data.values,
+            backgroundColor: data.values.map(v =>
+              v === 3 ? "rgba(239,68,68,0.7)" :
+              v === 2 ? "rgba(245,158,11,0.7)" :
+                        "rgba(34,197,94,0.7)"
+            ),
+            borderColor: data.values.map(v =>
+              v === 3 ? "#ef4444" : v === 2 ? "#f59e0b" : "#22c55e"
+            ),
+            borderWidth: 1.5,
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          ...baseOptions("Level (1–3)", 0, 3.5),
+          plugins: {
+            ...baseOptions("Level").plugins,
+            tooltip: {
+              backgroundColor: "rgba(13,21,38,0.95)",
+              borderColor: "rgba(100,116,139,0.3)",
+              borderWidth: 1,
+              padding: 12,
+              callbacks: {
+                label: ctx => {
+                  const map = {1:"Normal", 2:"Above Normal", 3:"Well Above Normal"};
+                  return ` ${map[ctx.parsed.y] || ctx.parsed.y}`;
+                }
+              }
+            }
+          },
+          scales: {
+            ...baseOptions("Level").scales,
+            y: {
+              min: 0, max: 3.5,
+              grid: { color: gridColor },
+              ticks: {
+                color: tickColor,
+                callback: v => ({1:"Normal",2:"Above Normal",3:"High"}[v] || "")
+              }
+            }
+          }
+        }
+      });
+    } else {
+      document.getElementById("cholLoading").textContent = "No data yet";
+    }
+  } catch(e) {
+    document.getElementById("cholLoading").textContent = "Error loading";
+  }
+
+  if (!hasData) {
+    document.getElementById("chartGrid").style.display = "none";
+    document.getElementById("emptyMsg").style.display = "block";
+  }
+}
+
+loadCharts();
+</script>
+
+</body>
+</html>

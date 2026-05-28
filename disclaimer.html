@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Disclaimer — Cardio Twin AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #080d1a; color: #e2e8f0;
+      font-family: 'Inter', sans-serif; min-height: 100vh;
+      background-image:
+        linear-gradient(rgba(99,102,241,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,102,241,.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(8,13,26,.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(100,116,139,.2);
+      display: flex; align-items: center;
+      justify-content: space-between; padding: 14px 28px;
+    }
+    .logo {
+      font-family: 'Space Mono', monospace; font-weight: 700;
+      font-size: 1.15rem; letter-spacing: 3px;
+      background: linear-gradient(90deg, #fca5a5, #a78bfa, #93c5fd);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 7px 16px; border-radius: 999px;
+      border: 1px solid rgba(100,116,139,.3);
+      background: rgba(13,21,38,.7); color: #94a3b8;
+      font-size: 12px; cursor: pointer; text-decoration: none;
+      transition: color .2s, border-color .2s;
+      font-family: 'Space Mono', monospace;
+    }
+    .nav-btn:hover { color: white; border-color: rgba(148,163,184,.5); }
+    .nav-btn.active { color: white; border-color: #ef4444; background: rgba(239,68,68,.1); }
+
+    .page { max-width: 780px; margin: 0 auto; padding: 52px 24px 100px; }
+
+    .page-header { text-align: center; margin-bottom: 48px; }
+    .warn-icon { font-size: 52px; margin-bottom: 16px; }
+    .page-header h1 {
+      font-family: 'Space Mono', monospace; font-size: 1.8rem; font-weight: 700;
+      margin-bottom: 14px; color: #fca5a5;
+    }
+    .page-header p { font-size: 14px; color: #64748b; line-height: 1.7; }
+
+    /* ── Big warning box ── */
+    .warning-box {
+      background: linear-gradient(135deg, rgba(239,68,68,.08), rgba(239,68,68,.04));
+      border: 1px solid rgba(239,68,68,.35);
+      border-radius: 20px; padding: 32px 36px;
+      margin-bottom: 40px; position: relative; overflow: hidden;
+    }
+    .warning-box::before {
+      content: '⚠';
+      position: absolute; right: 28px; top: 16px;
+      font-size: 80px; opacity: .04; line-height: 1;
+    }
+    .warning-box-title {
+      font-family: 'Space Mono', monospace; font-size: 12px;
+      font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+      color: #fca5a5; margin-bottom: 18px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .warning-box ul { list-style: none; }
+    .warning-box li {
+      font-size: 14px; color: #fbd5d5; line-height: 1.7;
+      padding: 10px 0; border-bottom: 1px solid rgba(239,68,68,.1);
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .warning-box li:last-child { border-bottom: none; padding-bottom: 0; }
+    .warning-box li .bullet {
+      color: #ef4444; font-size: 16px; flex-shrink: 0; margin-top: 1px;
+    }
+
+    /* ── Emergency callout ── */
+    .emergency-box {
+      background: rgba(239,68,68,.12);
+      border: 2px solid rgba(239,68,68,.5);
+      border-radius: 16px; padding: 24px 28px;
+      margin-bottom: 40px;
+      display: flex; align-items: center; gap: 20px;
+    }
+    .emergency-icon { font-size: 36px; flex-shrink: 0; }
+    .emergency-text h3 {
+      font-family: 'Space Mono', monospace; font-size: 13px;
+      font-weight: 700; color: #fca5a5; margin-bottom: 6px;
+      letter-spacing: .05em;
+    }
+    .emergency-text p { font-size: 13px; color: #fbd5d5; line-height: 1.7; }
+    .emergency-text strong { color: white; }
+
+    /* ── Limitation cards ── */
+    .section-title {
+      font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700;
+      letter-spacing: .18em; text-transform: uppercase;
+      color: #6366f1; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-title::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(to right, rgba(99,102,241,.3), transparent);
+    }
+    .section { margin-bottom: 40px; }
+
+    .limit-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+    @media(max-width:560px) { .limit-grid { grid-template-columns: 1fr; } }
+
+    .limit-card {
+      background: rgba(13,21,38,.8);
+      border: 1px solid rgba(100,116,139,.15);
+      border-radius: 14px; padding: 20px;
+      backdrop-filter: blur(10px);
+      transition: border-color .2s;
+    }
+    .limit-card:hover { border-color: rgba(100,116,139,.35); }
+    .limit-card .lc-icon { font-size: 22px; margin-bottom: 10px; }
+    .limit-card .lc-title { font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 7px; }
+    .limit-card .lc-text { font-size: 12px; color: #64748b; line-height: 1.65; }
+
+    /* ── Acknowledgement banner ── */
+    .ack-banner {
+      background: rgba(13,21,38,.9);
+      border: 1px solid rgba(100,116,139,.2);
+      border-radius: 16px; padding: 24px 28px;
+      text-align: center;
+    }
+    .ack-banner p { font-size: 13px; color: #475569; line-height: 1.8; }
+    .ack-banner p strong { color: #94a3b8; }
+    .ack-banner .version {
+      font-family: 'Space Mono', monospace; font-size: 10px;
+      color: #334155; margin-top: 12px; letter-spacing: .1em;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="/dashboard" class="logo">CARDIO TWIN AI</a>
+  <div class="nav-links">
+    <a href="/dashboard" class="nav-btn">← Chat</a>
+    <a href="/about" class="nav-btn">About</a>
+    <a href="/how_it_works" class="nav-btn">How It Works</a>
+    <a href="/disclaimer" class="nav-btn active">Disclaimer</a>
+    <a href="/medical_history" class="nav-btn">History</a>
+    <a href="/risk_trends" class="nav-btn">Trends</a>
+  </div>
+</div>
+
+<div class="page">
+
+  <div class="page-header">
+    <div class="warn-icon">⚠️</div>
+    <h1>Medical Disclaimer</h1>
+    <p>Please read this carefully before using Cardio Twin AI. Understanding these limitations is essential to using this tool safely and responsibly.</p>
+  </div>
+
+  <!-- Main warning box -->
+  <div class="warning-box">
+    <div class="warning-box-title">⚠ Important Medical Notice</div>
+    <ul>
+      <li>
+        <span class="bullet">◆</span>
+        <span>Cardio Twin AI is <strong>not a replacement</strong> for professional medical advice, diagnosis, or treatment. It is an educational tool designed to raise awareness of cardiovascular risk factors.</span>
+      </li>
+      <li>
+        <span class="bullet">◆</span>
+        <span>This system is designed for <strong>educational and early awareness purposes only</strong>. It should not be used as the sole basis for any medical decision.</span>
+      </li>
+      <li>
+        <span class="bullet">◆</span>
+        <span>Risk predictions are generated by a machine learning model trained on historical data and <strong>may not be 100% accurate</strong>. Individual results can vary significantly.</span>
+      </li>
+      <li>
+        <span class="bullet">◆</span>
+        <span>Always <strong>consult a qualified MBBS doctor or cardiologist</strong> for proper diagnosis, interpretation of results, and any treatment decisions.</span>
+      </li>
+      <li>
+        <span class="bullet">◆</span>
+        <span>The AI assistant's responses are generated by a language model and may contain <strong>errors or omissions</strong>. Never rely on them for emergency medical decisions.</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Emergency callout -->
+  <div class="emergency-box">
+    <div class="emergency-icon">🚨</div>
+    <div class="emergency-text">
+      <h3>In Case of Emergency</h3>
+      <p>If you experience <strong>chest pain, breathlessness, pain spreading to your arm or jaw, sudden dizziness, or fainting</strong> — do not wait for an AI response. Call <strong>108</strong> (Tamil Nadu ambulance, free, 24/7) immediately or go to the nearest hospital emergency department.</p>
+    </div>
+  </div>
+
+  <!-- Limitation cards -->
+  <div class="section">
+    <div class="section-title">Known Limitations</div>
+    <div class="limit-grid">
+      <div class="limit-card">
+        <div class="lc-icon">🎯</div>
+        <div class="lc-title">Model Accuracy</div>
+        <div class="lc-text">The XGBoost model achieves ~74% accuracy on the training dataset. This means roughly 1 in 4 predictions may not reflect your true risk. Always verify with clinical tests.</div>
+      </div>
+      <div class="limit-card">
+        <div class="lc-icon">📋</div>
+        <div class="lc-title">Limited Input Data</div>
+        <div class="lc-text">The model uses only 11 health parameters. It does not account for family history, medications, previous conditions, ECG results, or many other clinically important factors.</div>
+      </div>
+      <div class="limit-card">
+        <div class="lc-icon">🤖</div>
+        <div class="lc-title">AI Hallucinations</div>
+        <div class="lc-text">Language models like LLaMA3 can occasionally generate plausible-sounding but incorrect information. Always cross-check advice with a real doctor before acting on it.</div>
+      </div>
+      <div class="limit-card">
+        <div class="lc-icon">👤</div>
+        <div class="lc-title">Not Personalised Clinically</div>
+        <div class="lc-text">This tool does not have access to your full medical records, blood test results, imaging, or clinical history. A doctor with your full records will always give more accurate guidance.</div>
+      </div>
+      <div class="limit-card">
+        <div class="lc-icon">🌍</div>
+        <div class="lc-title">Population-Specific Training</div>
+        <div class="lc-text">The model was trained on a general population dataset. Risk thresholds may differ for specific communities, age groups, or individuals with pre-existing conditions.</div>
+      </div>
+      <div class="limit-card">
+        <div class="lc-icon">⏱️</div>
+        <div class="lc-title">Not Real-Time Monitoring</div>
+        <div class="lc-text">Cardio Twin AI is not a continuous health monitor. It does not replace wearable devices, regular BP monitoring, or blood tests that track your health in real time.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Acknowledgement -->
+  <div class="ack-banner">
+    <p>By using Cardio Twin AI, you acknowledge that you have read and understood this disclaimer. You agree to use this tool for <strong>informational purposes only</strong> and to seek proper medical advice from a qualified healthcare professional for any health concerns.</p>
+    <div class="version">Cardio Twin AI · Educational Use Only · Tamil Nadu, India</div>
+  </div>
+
+</div>
+</body>
+</html>

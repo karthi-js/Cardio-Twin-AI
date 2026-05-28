@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Medical History — Cardio Twin AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #080d1a;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background-image:
+        linear-gradient(rgba(99,102,241,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,102,241,.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(8,13,26,.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(100,116,139,.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+    }
+    .logo {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #fca5a5, #a78bfa, #93c5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-btn {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(100,116,139,.3);
+      background: rgba(13,21,38,.7);
+      color: #94a3b8;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: color .2s, border-color .2s;
+      font-family: 'Space Mono', monospace;
+    }
+    .nav-btn:hover { color: white; border-color: rgba(148,163,184,.5); }
+    .nav-btn.active { color: white; border-color: #6366f1; background: rgba(99,102,241,.15); }
+
+    /* ── Page content ── */
+    .page { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    .page-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .page-sub {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 36px;
+    }
+
+    /* ── Empty state ── */
+    .empty {
+      text-align: center;
+      padding: 80px 20px;
+      color: #475569;
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty p { font-size: 14px; line-height: 1.6; }
+    .empty a {
+      color: #818cf8;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    /* ── Timeline ── */
+    .timeline { position: relative; padding-left: 28px; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 8px;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      background: linear-gradient(to bottom, #6366f1, #1e293b);
+    }
+
+    .record {
+      position: relative;
+      margin-bottom: 28px;
+      animation: fadeUp .4s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dot on timeline */
+    .record::before {
+      content: '';
+      position: absolute;
+      left: -24px;
+      top: 18px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid #6366f1;
+      background: #080d1a;
+      transition: background .3s;
+    }
+    .record.risk-high::before  { border-color: #ef4444; }
+    .record.risk-med::before   { border-color: #f59e0b; }
+    .record.risk-low::before   { border-color: #22c55e; }
+
+    .record-card {
+      background: rgba(13,21,38,.8);
+      border: 1px solid rgba(100,116,139,.18);
+      border-radius: 16px;
+      padding: 20px 22px;
+      backdrop-filter: blur(10px);
+      transition: border-color .2s;
+    }
+    .record-card:hover { border-color: rgba(99,102,241,.35); }
+
+    .record-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .record-date {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: #64748b;
+      letter-spacing: .05em;
+    }
+    .risk-badge {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid;
+    }
+    .badge-low  { background:#052e16; border-color:#16a34a; color:#4ade80; }
+    .badge-med  { background:#431407; border-color:#d97706; color:#fcd34d; }
+    .badge-high { background:#450a0a; border-color:#dc2626; color:#fca5a5; }
+
+    .record-body { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media(max-width:580px) { .record-body { grid-template-columns: 1fr; } }
+
+    .record-field label {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .record-field p {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .record-field.full { grid-column: 1 / -1; }
+
+    .rec-tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(99,102,241,.12);
+      border: 1px solid rgba(99,102,241,.2);
+      color: #a5b4fc;
+      margin-right: 6px;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">CARDIO TWIN AI</div>
+  <div class="nav-links">
+    <a href="/dashboard" class="nav-btn">← Chat</a>
+    <a href="/medical_history" class="nav-btn active">Medical History</a>
+    <a href="/risk_trends" class="nav-btn">Risk Trends</a>
+    <a href="/heart-view" target="_blank" class="nav-btn">🫀 Heart</a>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-title">Medical History</div>
+  <div class="page-sub">Your cardiovascular records, most recent first. A new entry is saved every time you update your health data or have a chat.</div>
+
+  {% if not records %}
+    <div class="empty">
+      <div class="empty-icon">🩺</div>
+      <p>No records yet.<br>
+         <a href="/dashboard">Start a conversation</a> or save your health data — records will appear here automatically.</p>
+    </div>
+  {% else %}
+    <div class="timeline">
+      {% for r in records %}
+        {% if r.risk_score >= 70 %}
+          {% set rclass = "risk-high" %}
+          {% set bclass = "badge-high" %}
+          {% set blabel = "High Risk" %}
+        {% elif r.risk_score >= 30 %}
+          {% set rclass = "risk-med" %}
+          {% set bclass = "badge-med" %}
+          {% set blabel = "Moderate Risk" %}
+        {% else %}
+          {% set rclass = "risk-low" %}
+          {% set bclass = "badge-low" %}
+          {% set blabel = "Low Risk" %}
+        {% endif %}
+
+        <div class="record {{ rclass }}" style="animation-delay: {{ loop.index0 * 0.05 }}s">
+          <div class="record-card">
+            <div class="record-header">
+              <span class="record-date">{{ r.date }}</span>
+              <span class="risk-badge {{ bclass }}">♥ {{ r.risk_score }}% — {{ blabel }}</span>
+            </div>
+            <div class="record-body">
+              <div class="record-field">
+                <label>Symptom / Note</label>
+                <p>{{ r.symptom }}</p>
+              </div>
+              <div class="record-field">
+                <label>Blood Pressure</label>
+                <p>{{ r.ap_hi }}/{{ r.ap_lo }} mmHg
+                  {% if r.ap_hi > 130 or r.ap_lo > 85 %}
+                    <span class="rec-tag">⚠ High</span>
+                  {% else %}
+                    <span class="rec-tag" style="background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.2);color:#86efac;">Normal</span>
+                  {% endif %}
+                </p>
+              </div>
+              <div class="record-field">
+                <label>Cholesterol</label>
+                <p>{{ r.cholesterol }}</p>
+              </div>
+              <div class="record-field full">
+                <label>Doctor Recommendation</label>
+                <p>{{ r.recommendation }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+</body>
+</html>
